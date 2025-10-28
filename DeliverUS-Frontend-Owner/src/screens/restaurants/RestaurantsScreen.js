@@ -1,7 +1,5 @@
-/* eslint-disable react/prop-types */
 import React, { useContext, useEffect, useState } from 'react'
 import { StyleSheet, FlatList, Pressable, View } from 'react-native'
-
 import { getAll, remove } from '../../api/RestaurantEndpoints'
 import ImageCard from '../../components/ImageCard'
 import TextSemiBold from '../../components/TextSemibold'
@@ -12,12 +10,10 @@ import { AuthorizationContext } from '../../context/AuthorizationContext'
 import { showMessage } from 'react-native-flash-message'
 import DeleteModal from '../../components/DeleteModal'
 import restaurantLogo from '../../../assets/restaurantLogo.jpeg'
-
 export default function RestaurantsScreen ({ navigation, route }) {
   const [restaurants, setRestaurants] = useState([])
   const [restaurantToBeDeleted, setRestaurantToBeDeleted] = useState(null)
   const { loggedInUser } = useContext(AuthorizationContext)
-
   useEffect(() => {
     if (loggedInUser) {
       fetchRestaurants()
@@ -25,7 +21,6 @@ export default function RestaurantsScreen ({ navigation, route }) {
       setRestaurants(null)
     }
   }, [loggedInUser, route])
-
   const renderRestaurant = ({ item }) => {
     return (
       <ImageCard
@@ -39,7 +34,17 @@ export default function RestaurantsScreen ({ navigation, route }) {
         {item.averageServiceMinutes !== null &&
           <TextSemiBold>Avg. service time: <TextSemiBold textStyle={{ color: GlobalStyles.brandPrimary }}>{item.averageServiceMinutes} min.</TextSemiBold></TextSemiBold>
         }
-        <TextSemiBold>Shipping: <TextSemiBold textStyle={{ color: GlobalStyles.brandPrimary }}>{item.shippingCosts.toFixed(2)}€</TextSemiBold></TextSemiBold>
+
+        {/* Solution */}
+          <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-end' }} >
+            <TextSemiBold>Shipping: <TextSemiBold textStyle={{ color: GlobalStyles.brandPrimary }}>{item.shippingCosts.toFixed(2)}€</TextSemiBold></TextSemiBold>
+          {item.performances.length !== 0 &&
+            <TextRegular textStyle={[styles.badge, { color: GlobalStyles.brandPrimary, borderColor: GlobalStyles.brandSuccess }]}>
+              ¡Próxima actuación!
+            </TextRegular>
+          }
+        </View>
+
         <View style={styles.actionButtonsContainer}>
           <Pressable
             onPress={() => navigation.navigate('EditRestaurantScreen', { id: item.id })
@@ -59,7 +64,6 @@ export default function RestaurantsScreen ({ navigation, route }) {
             </TextRegular>
           </View>
         </Pressable>
-
         <Pressable
             onPress={() => { setRestaurantToBeDeleted(item) }}
             style={({ pressed }) => [
@@ -77,11 +81,31 @@ export default function RestaurantsScreen ({ navigation, route }) {
             </TextRegular>
           </View>
         </Pressable>
+
+        { /* Solution */ }
+        <Pressable
+            onPress={() => navigation.navigate('CreatePerformanceScreen', { id: item.id })
+            }
+            style={({ pressed }) => [
+              {
+                backgroundColor: pressed
+                  ? GlobalStyles.brandSuccessTap
+                  : GlobalStyles.brandSuccess
+              },
+              styles.actionButton
+            ]}>
+          <View style={[{ flex: 1, flexDirection: 'row', justifyContent: 'center' }]}>
+            <MaterialCommunityIcons name='octagram' color={'white'} size={20}/>
+            <TextRegular textStyle={styles.text}>
+              Nueva actuación
+            </TextRegular>
+          </View>
+        </Pressable>
+
         </View>
       </ImageCard>
     )
   }
-
   const renderEmptyRestaurantsList = () => {
     return (
       <TextRegular textStyle={styles.emptyList}>
@@ -89,7 +113,6 @@ export default function RestaurantsScreen ({ navigation, route }) {
       </TextRegular>
     )
   }
-
   const renderHeader = () => {
     return (
       <>
@@ -129,7 +152,6 @@ export default function RestaurantsScreen ({ navigation, route }) {
       })
     }
   }
-
   const removeRestaurant = async (restaurant) => {
     try {
       await remove(restaurant.id)
@@ -152,7 +174,6 @@ export default function RestaurantsScreen ({ navigation, route }) {
       })
     }
   }
-
   return (
     <>
     <FlatList
@@ -173,7 +194,6 @@ export default function RestaurantsScreen ({ navigation, route }) {
     </>
   )
 }
-
 const styles = StyleSheet.create({
   container: {
     flex: 1
@@ -195,7 +215,7 @@ const styles = StyleSheet.create({
     padding: 10,
     alignSelf: 'center',
     flexDirection: 'column',
-    width: '50%'
+    width: '33%'
   },
   actionButtonsContainer: {
     flexDirection: 'row',
@@ -212,5 +232,12 @@ const styles = StyleSheet.create({
   emptyList: {
     textAlign: 'center',
     padding: 50
+  },
+  // Solution
+  badge: {
+    textAlign: 'center',
+    borderWidth: 2,
+    paddingHorizontal: 10,
+    borderRadius: 10
   }
 })

@@ -1,4 +1,3 @@
-/* eslint-disable react/prop-types */
 import React, { useEffect, useState } from 'react'
 import { StyleSheet, View, FlatList, ImageBackground, Image, Pressable } from 'react-native'
 import { showMessage } from 'react-native-flash-message'
@@ -11,15 +10,12 @@ import TextSemiBold from '../../components/TextSemibold'
 import * as GlobalStyles from '../../styles/GlobalStyles'
 import DeleteModal from '../../components/DeleteModal'
 import defaultProductImage from '../../../assets/product.jpeg'
-
 export default function RestaurantDetailScreen ({ navigation, route }) {
   const [restaurant, setRestaurant] = useState({})
   const [productToBeDeleted, setProductToBeDeleted] = useState(null)
-
   useEffect(() => {
     fetchRestaurantDetail()
   }, [route])
-
   const renderHeader = () => {
     return (
       <View>
@@ -31,6 +27,18 @@ export default function RestaurantDetailScreen ({ navigation, route }) {
             <TextRegular textStyle={styles.description}>{restaurant.restaurantCategory ? restaurant.restaurantCategory.name : ''}</TextRegular>
           </View>
         </ImageBackground>
+
+      {/* Solution */}
+        <View style={styles.containerPerformance}>
+          <FlatList
+            ListHeaderComponent={renderHeaderPerformances}
+            ListEmptyComponent={renderPerformancesEmptyList}
+            style={styles.containerPerformance}
+            data={restaurant?.performances}
+            renderItem={renderPerformance}
+            keyExtractor={item => item.id.toString()}
+          />
+        </View>
 
         <Pressable
           onPress={() => navigation.navigate('CreateProductScreen', { id: restaurant.id })
@@ -51,6 +59,21 @@ export default function RestaurantDetailScreen ({ navigation, route }) {
           </View>
         </Pressable>
       </View>
+    )
+  }
+
+  // Solution
+  const renderHeaderPerformances = () => {
+    return (
+      <>
+      {restaurant?.performances?.length !== 0 &&
+          <View>
+            <TextSemiBold style={styles.textTitle}>
+              Próximas actuaciones:
+            </TextSemiBold>
+          </View>
+      }
+      </>
     )
   }
 
@@ -84,7 +107,6 @@ export default function RestaurantDetailScreen ({ navigation, route }) {
             </TextRegular>
           </View>
         </Pressable>
-
         <Pressable
             onPress={() => { setProductToBeDeleted(item) }}
             style={({ pressed }) => [
@@ -107,10 +129,33 @@ export default function RestaurantDetailScreen ({ navigation, route }) {
     )
   }
 
+  // Solution
+  const renderPerformance = ({ item }) => {
+    const appointment = new Date(item.appointment)
+    const semana = ['lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado', 'domingo']
+    return (
+      <View>
+      <TextRegular textStyle={styles.description}>
+        {item.group} el próximo {semana[appointment.getDay()]}, {appointment.toLocaleDateString()}
+        { /* a las {appointment.getHours().toString().padStart(2,"0")}:{appointment.getMinutes().toString().padStart(2,"0")} */ }
+      </TextRegular>
+    </View>
+    )
+  }
+
   const renderEmptyProductsList = () => {
     return (
       <TextRegular textStyle={styles.emptyList}>
         This restaurant has no products yet.
+      </TextRegular>
+    )
+  }
+
+  // Solution
+  const renderPerformancesEmptyList = () => {
+    return (
+      <TextRegular textStyle={styles.emptyPerformanceList}>
+        ¡No hay actuaciones en fechas próximas!
       </TextRegular>
     )
   }
@@ -128,7 +173,6 @@ export default function RestaurantDetailScreen ({ navigation, route }) {
       })
     }
   }
-
   const removeProduct = async (product) => {
     try {
       await remove(product.id)
@@ -151,7 +195,6 @@ export default function RestaurantDetailScreen ({ navigation, route }) {
       })
     }
   }
-
   return (
     <View style={styles.container}>
       <FlatList
@@ -171,7 +214,6 @@ export default function RestaurantDetailScreen ({ navigation, route }) {
     </View>
   )
 }
-
 const styles = StyleSheet.create({
   container: {
     flex: 1
@@ -187,6 +229,14 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(0,0,0,0.5)',
     flexDirection: 'column',
     alignItems: 'center'
+  },
+  // Solution
+  containerPerformance: {
+    padding: 20,
+    backgroundColor: 'rgba(0,0,0,0.5)',
+    flexDirection: 'column',
+    alignItems: 'center',
+    borderRadius: 10
   },
   imageBackground: {
     flex: 1,
@@ -208,6 +258,13 @@ const styles = StyleSheet.create({
   emptyList: {
     textAlign: 'center',
     padding: 50
+  },
+  // Solution
+  emptyPerformanceList: {
+    textAlign: 'center',
+    fontSize: 15,
+    padding: 20,
+    color: 'white'
   },
   button: {
     borderRadius: 8,
